@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>资讯详情 · 食安小卫士</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="art-page">
+
+<!-- ============ 精简图标精灵（与主页共用同一套渐变风格） ============ -->
+<svg id="icon-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE68C"/><stop offset=".5" stop-color="#22C55E"/><stop offset="1" stop-color="#12833C"/></linearGradient>
+    <linearGradient id="gHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <symbol id="ic-shield" viewBox="0 0 48 48">
+    <path d="M24 6C15.5 6 9.5 10.2 9.5 17.5c0 8.2 6.2 15 15.5 18 9.3-3 15.5-9.8 15.5-18C38.5 10.2 32.5 6 24 6Z" fill="#0B6B32" opacity=".28" transform="translate(0 2.5)"/>
+    <path d="M24 5C15.5 5 9 9.4 9 17c0 8.7 6.6 16 15 19 8.4-3 15-10.3 15-19C39 9.4 32.5 5 24 5Z" fill="url(#gGreen)"/>
+    <path d="M24 5C15.5 5 9 9.4 9 17c0 2.6.8 5 2.2 7.2C13.6 16.3 18.2 11 24 11s10.4 5.3 12.8 13.2C38.2 22 39 19.6 39 17 39 9.4 32.5 5 24 5Z" fill="url(#gHi)"/>
+    <path d="M16.8 20.6l5 5 9.6-11" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<!-- ============ 顶部导航（与主页一致） ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="location.href='index.html'">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><use href="#ic-shield"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>食安小卫士</strong>
+        <span>Food Safety Guardian</span>
+      </div>
+    </div>
+    <nav class="topnav art-nav">
+      <button onclick="location.href='index.html'">返回首页</button>
+      <button onclick="location.href='index.html#newsSection'">更多资讯</button>
+      <button onclick="location.href='index.html'">开始解读</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main art-main">
+  <!-- 面包屑 -->
+  <nav class="art-breadcrumb" aria-label="面包屑导航">
+    <a href="index.html">首页</a><span>›</span>
+    <a href="index.html#newsSection">注意事项与案例</a><span>›</span>
+    <strong id="artCrumb">资讯详情</strong>
+  </nav>
+
+  <!-- 文章不存在时的兜底 -->
+  <div class="art-missing" id="artMissing" style="display:none">
+    <h2>没有找到这篇资讯</h2>
+    <p>链接可能已失效，你可以返回首页查看全部注意事项与案例。</p>
+    <a class="btn btn-primary" href="index.html#newsSection">返回资讯列表</a>
+  </div>
+
+  <article id="articleRoot">
+    <!-- 头图 -->
+    <header class="art-hero" id="artHero">
+      <div class="art-hero-bg" id="artHeroBg"></div>
+      <div class="art-hero-overlay"></div>
+      <div class="art-hero-content">
+        <span class="art-cat" id="artCat">注意事项</span>
+        <h1 id="artTitle">正在加载…</h1>
+        <p id="artExcerpt"></p>
+        <div class="art-meta" id="artMeta"></div>
+      </div>
+    </header>
+
+    <!-- 正文 -->
+    <div class="art-body">
+      <div id="artSections"></div>
+
+      <div class="art-tip" id="artTip" style="display:none">
+        <strong>小提示</strong>
+        <p id="artTipText"></p>
+      </div>
+
+      <div class="art-disclaimer" id="artDisclaimer" style="display:none"></div>
+    </div>
+
+    <!-- 相关阅读 -->
+    <section class="art-related">
+      <div class="art-related-head">
+        <h2>继续阅读</h2>
+        <a href="index.html#newsSection">查看全部资讯 →</a>
+      </div>
+      <div class="art-related-grid" id="artRelated"></div>
+    </section>
+
+    <!-- 引导 -->
+    <div class="art-cta">
+      <div>
+        <h3>看完案例，试试解读手边的食品</h3>
+        <p>上传包装照片或粘贴配料表，AI 用大白话讲清楚每一种成分。</p>
+      </div>
+      <a class="btn btn-primary" href="index.html">开始拍照解读 →</a>
+    </div>
+  </article>
+</main>
+
+<script src="js/articles.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtDate(s) {
+    var p = String(s || '').split('-');
+    return p.length === 3 ? p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日' : s;
+  }
+
+  var params = new URLSearchParams(location.search);
+  var id = params.get('id') || '';
+  var data = window.ARTICLES && window.ARTICLES[id];
+
+  if (!data) {
+    document.getElementById('artMissing').style.display = 'block';
+    document.getElementById('articleRoot').style.display = 'none';
+    return;
+  }
+
+  document.title = data.title + ' · 食安小卫士';
+  document.getElementById('artCrumb').textContent = data.title;
+  document.getElementById('artCat').textContent = data.category;
+  document.getElementById('artCat').className = 'art-cat cat-' + (data.categoryClass || 'notice');
+  document.getElementById('artHeroBg').style.backgroundImage = 'url("' + esc(data.cover) + '")';
+  document.getElementById('artTitle').textContent = data.title;
+  document.getElementById('artExcerpt').textContent = data.excerpt || '';
+  document.getElementById('artMeta').innerHTML =
+    '<span>📅 ' + esc(fmtDate(data.date)) + '</span>' +
+    '<span>⏱ 约 ' + esc(data.readTime) + '</span>' +
+    '<span>🛡 食安小卫士 · 科普整理</span>';
+
+  // 正文：段落 + 要点列表
+  var sections = (data.sections || []).map(function (sec, i) {
+    var html = '<section class="art-section">';
+    html += '<h2><span class="art-sec-num">' + String(i + 1).padStart(2, '0') + '</span>' + esc(sec.heading) + '</h2>';
+    (sec.paragraphs || []).forEach(function (p) {
+      html += '<p>' + esc(p) + '</p>';
+    });
+    if (sec.bullets && sec.bullets.length) {
+      html += '<ul>';
+      sec.bullets.forEach(function (b) { html += '<li>' + esc(b) + '</li>'; });
+      html += '</ul>';
+    }
+    return html + '</section>';
+  }).join('');
+  document.getElementById('artSections').innerHTML = sections;
+
+  if (data.tip) {
+    document.getElementById('artTipText').textContent = data.tip;
+    document.getElementById('artTip').style.display = 'flex';
+  }
+  if (data.disclaimer) {
+    var d = document.getElementById('artDisclaimer');
+    d.textContent = '说明：' + data.disclaimer;
+    d.style.display = 'block';
+  }
+
+  // 相关阅读：同分类优先，最多 3 条
+  var all = window.ARTICLE_FEATURES.concat(window.ARTICLE_LIST);
+  var pool = all.filter(function (k) { return k !== id && window.ARTICLES[k]; });
+  pool.sort(function (a, b) {
+    var sa = window.ARTICLES[a].categoryClass === data.categoryClass ? 0 : 1;
+    var sb = window.ARTICLES[b].categoryClass === data.categoryClass ? 0 : 1;
+    return sa - sb;
+  });
+  document.getElementById('artRelated').innerHTML = pool.slice(0, 3).map(function (k) {
+    var r = window.ARTICLES[k];
+    return '<a class="art-related-card" href="article.html?id=' + encodeURIComponent(k) + '">' +
+      '<span class="art-related-cat">' + esc(r.category) + '</span>' +
+      '<h3>' + esc(r.title) + '</h3>' +
+      '<p>' + esc(r.excerpt || '') + '</p>' +
+      '<span class="art-related-more">阅读全文 →</span>' +
+      '</a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

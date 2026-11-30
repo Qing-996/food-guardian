@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>食安小卫士 · 食品标签智能解读助手</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ 立体图标精灵（渐变 + 高光 + 阴影） ============ -->
+<svg id="icon-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE68C"/><stop offset=".5" stop-color="#22C55E"/><stop offset="1" stop-color="#12833C"/></linearGradient>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CB8FF"/><stop offset=".5" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD07A"/><stop offset=".5" stop-color="#F5A623"/><stop offset="1" stop-color="#C77C05"/></linearGradient>
+    <linearGradient id="gPurple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4A5FF"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A8F"/><stop offset=".5" stop-color="#E5484D"/><stop offset="1" stop-color="#B91C1C"/></linearGradient>
+    <linearGradient id="gHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF7FF"/><stop offset="1" stop-color="#9FD8F5"/></linearGradient>
+    <radialGradient id="gBall" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <!-- 盾牌 + 勾（品牌 / 安全） -->
+  <symbol id="ic-shield" viewBox="0 0 48 48">
+    <path d="M24 6C15.5 6 9.5 10.2 9.5 17.5c0 8.2 6.2 15 15.5 18 9.3-3 15.5-9.8 15.5-18C38.5 10.2 32.5 6 24 6Z" fill="#0B6B32" opacity=".28" transform="translate(0 2.5)"/>
+    <path d="M24 5C15.5 5 9 9.4 9 17c0 8.7 6.6 16 15 19 8.4-3 15-10.3 15-19C39 9.4 32.5 5 24 5Z" fill="url(#gGreen)"/>
+    <path d="M24 5C15.5 5 9 9.4 9 17c0 2.6.8 5 2.2 7.2C13.6 16.3 18.2 11 24 11s10.4 5.3 12.8 13.2C38.2 22 39 19.6 39 17 39 9.4 32.5 5 24 5Z" fill="url(#gHi)"/>
+    <path d="M16.8 20.6l5 5 9.6-11" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 相机（拍照识别） -->
+  <symbol id="ic-camera" viewBox="0 0 48 48">
+    <path d="M7 17h9l3-4.5h10l3 4.5h9a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V20a3 3 0 0 1 3-3Z" fill="#0B6B32" opacity=".25" transform="translate(0 2)"/>
+    <path d="M7 15h9l3-4.5h10l3 4.5h9a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3Z" fill="url(#gGreen)"/>
+    <path d="M7 15h9l3-4.5h10l3 4.5h9a3 3 0 0 1 3 3v3H4v-3a3 3 0 0 1 3-3Z" fill="url(#gHi)"/>
+    <circle cx="24" cy="26" r="10.5" fill="#0E7C37"/>
+    <circle cx="24" cy="26" r="8.5" fill="url(#gGlass)"/>
+    <circle cx="24" cy="26" r="5.5" fill="#1E3A8A"/>
+    <circle cx="24" cy="26" r="5.5" fill="url(#gBall)"/>
+    <ellipse cx="20.8" cy="22.6" rx="2.6" ry="1.7" fill="#fff" opacity=".8" transform="rotate(-35 20.8 22.6)"/>
+    <circle cx="36.5" cy="20" r="1.8" fill="#FFF3B0"/>
+  </symbol>
+
+  <!-- 文档 + 放大镜（大白话解读） -->
+  <symbol id="ic-book" viewBox="0 0 48 48">
+    <path d="M11 7h20a3 3 0 0 1 3 3v25a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Z" fill="#1D4ED8" opacity=".25" transform="translate(0 2)"/>
+    <path d="M11 6h20a3 3 0 0 1 3 3v25a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z" fill="url(#gBlue)"/>
+    <path d="M11 6h20a3 3 0 0 1 3 3v4H8V9a3 3 0 0 1 3-3Z" fill="url(#gHi)"/>
+    <rect x="12" y="16" width="14" height="2.6" rx="1.3" fill="#fff" opacity=".92"/>
+    <rect x="12" y="22" width="11" height="2.6" rx="1.3" fill="#fff" opacity=".78"/>
+    <rect x="12" y="28" width="13" height="2.6" rx="1.3" fill="#fff" opacity=".62"/>
+    <circle cx="33" cy="30" r="9" fill="#1D4ED8"/>
+    <circle cx="33" cy="30" r="7" fill="url(#gGlass)" opacity=".92"/>
+    <circle cx="33" cy="30" r="7" fill="url(#gBall)"/>
+    <path d="M39 36l6 6" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M29 27a6 6 0 0 1 4-3.5" fill="none" stroke="#fff" stroke-width="2" opacity=".85" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 警示三角（过敏原提示） -->
+  <symbol id="ic-alert" viewBox="0 0 48 48">
+    <path d="M24 7 3.5 41a3 3 0 0 0 2.6 4.5h35.8A3 3 0 0 0 44.5 41L24 7Z" fill="#A85F02" opacity=".25" transform="translate(0 2)"/>
+    <path d="M24 5 2.8 40.5A3 3 0 0 0 5.4 45h37.2a3 3 0 0 0 2.6-4.5L24 5Z" fill="url(#gOrange)"/>
+    <path d="M24 5 2.8 40.5A3 3 0 0 0 5.4 45h37.2a3 3 0 0 0 2.6-4.5L24 5Z" fill="url(#gHi)" opacity=".5"/>
+    <path d="M24 15v13" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="24" cy="35.5" r="2.7" fill="#fff"/>
+  </symbol>
+
+  <!-- 对话气泡（科普问答） -->
+  <symbol id="ic-chat" viewBox="0 0 48 48">
+    <path d="M9 8h30a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-9 7v-7H9a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" fill="#5B21B6" opacity=".25" transform="translate(0 2)"/>
+    <path d="M9 6h30a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-9 7v-7H9a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" fill="url(#gPurple)"/>
+    <path d="M9 6h30a4 4 0 0 1 4 4v5H5v-5a4 4 0 0 1 4-4Z" fill="url(#gHi)"/>
+    <circle cx="16" cy="21" r="2.8" fill="#fff"/>
+    <circle cx="24" cy="21" r="2.8" fill="#fff"/>
+    <circle cx="32" cy="21" r="2.8" fill="#fff"/>
+  </symbol>
+
+  <!-- 时钟（历史） -->
+  <symbol id="ic-history" viewBox="0 0 48 48">
+    <circle cx="24" cy="26" r="17" fill="#0B6B32" opacity=".22" transform="translate(0 2)"/>
+    <circle cx="24" cy="24" r="17" fill="url(#gGreen)"/>
+    <circle cx="24" cy="24" r="17" fill="url(#gHi)" opacity=".45"/>
+    <circle cx="24" cy="24" r="12.5" fill="#fff"/>
+    <path d="M24 15v9l6.5 4" fill="none" stroke="#12833C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 7a17 17 0 0 1 15 9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M39 12l1 6-6-1" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 云上传 -->
+  <symbol id="ic-upload" viewBox="0 0 48 48">
+    <path d="M13 37a9 9 0 0 1-1-17.9A12 12 0 0 1 35 16.5 9.5 9.5 0 0 1 35 37H13Z" fill="#0B6B32" opacity=".22" transform="translate(0 2)"/>
+    <path d="M13 35a9 9 0 0 1-1-17.9A12 12 0 0 1 35 14.5 9.5 9.5 0 0 1 35 35H13Z" fill="url(#gGreen)"/>
+    <path d="M13 35a9 9 0 0 1-1-17.9A12 12 0 0 1 35 14.5 9.5 9.5 0 0 1 35 35H13Z" fill="url(#gHi)" opacity=".4"/>
+    <path d="M24 30V17m0 0-5 5m5-5 5 5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 扫描 OCR -->
+  <symbol id="ic-scan" viewBox="0 0 48 48">
+    <path d="M8 16V11a3 3 0 0 1 3-3h5M32 8h5a3 3 0 0 1 3 3v5M40 32v5a3 3 0 0 1-3 3h-5M16 40h-5a3 3 0 0 1-3-3v-5" fill="none" stroke="#12833C" stroke-width="4.2" stroke-linecap="round" opacity=".3" transform="translate(0 2)"/>
+    <path d="M8 16V11a3 3 0 0 1 3-3h5M32 8h5a3 3 0 0 1 3 3v5M40 32v5a3 3 0 0 1-3 3h-5M16 40h-5a3 3 0 0 1-3-3v-5" fill="none" stroke="url(#gGreen)" stroke-width="4.2" stroke-linecap="round"/>
+    <rect x="13" y="18" width="22" height="3" rx="1.5" fill="#22C55E"/>
+    <rect x="13" y="25" width="16" height="3" rx="1.5" fill="#22C55E" opacity=".7"/>
+    <rect x="13" y="32" width="19" height="3" rx="1.5" fill="#22C55E" opacity=".5"/>
+  </symbol>
+
+  <!-- 裁剪对焦 -->
+  <symbol id="ic-cut" viewBox="0 0 48 48">
+    <path d="M10 6h6v5H12v7H6v-8a4 4 0 0 1 4-4ZM32 6h6a4 4 0 0 1 4 4v8h-6v-7h-4V6ZM10 42h6v-5h-4v-7H6v8a4 4 0 0 0 4 4ZM32 42h6a4 4 0 0 0 4-4v-8h-6v7h-4v5Z" fill="#1D4ED8" opacity=".22" transform="translate(0 1)"/>
+    <path d="M10 5h6v5h-4v7H6v-8a4 4 0 0 1 4-4ZM32 5h6a4 4 0 0 1 4 4v8h-6v-7h-4V5ZM10 41h6v-5h-4v-7H6v8a4 4 0 0 0 4 4ZM32 41h6a4 4 0 0 0 4-4v-8h-6v7h-4v5Z" fill="url(#gBlue)"/>
+    <rect x="16" y="16" width="16" height="16" rx="2" fill="none" stroke="#3B82F6" stroke-width="2.6" stroke-dasharray="4 3"/>
+    <circle cx="24" cy="24" r="3" fill="#fff"/>
+  </symbol>
+
+  <!-- 灯泡（提示） -->
+  <symbol id="ic-bulb" viewBox="0 0 48 48">
+    <path d="M24 5a14 14 0 0 0-8 25.5V36a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5.5A14 14 0 0 0 24 5Z" fill="#C77C05" opacity=".25" transform="translate(0 2)"/>
+    <path d="M24 4a14 14 0 0 0-8 25.5V35a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5.5A14 14 0 0 0 24 4Z" fill="url(#gOrange)"/>
+    <path d="M24 4a14 14 0 0 0-8 25.5V35a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5.5A14 14 0 0 0 24 4Z" fill="url(#gHi)" opacity=".5"/>
+    <path d="M18 21a6 6 0 0 1 5-6" fill="none" stroke="#fff" stroke-width="2.6" opacity=".85" stroke-linecap="round"/>
+    <rect x="19" y="40" width="10" height="4" rx="2" fill="#C77C05"/>
+    <rect x="20" y="45" width="8" height="3" rx="1.5" fill="#A85F02"/>
+  </symbol>
+
+  <!-- 星光（示例） -->
+  <symbol id="ic-sparkle" viewBox="0 0 48 48">
+    <path d="M24 4l4.2 13.8L42 22l-13.8 4.2L24 40l-4.2-13.8L6 22l13.8-4.2L24 4Z" fill="#C77C05" opacity=".25" transform="translate(0 2)"/>
+    <path d="M24 3l4.2 13.8L42 21l-13.8 4.2L24 39l-4.2-13.8L6 21l13.8-4.2L24 3Z" fill="url(#gOrange)"/>
+    <path d="M24 3l4.2 13.8L42 21l-13.8 4.2L24 39l-4.2-13.8L6 21l13.8-4.2L24 3Z" fill="url(#gHi)" opacity=".45"/>
+    <circle cx="24" cy="21" r="3.2" fill="#fff" opacity=".85"/>
+  </symbol>
+
+  <!-- 机器人头像（问答 bot） -->
+  <symbol id="ic-bot" viewBox="0 0 48 48">
+    <path d="M24 7v4M24 11a14 14 0 0 1 14 14v9a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4v-9A14 14 0 0 1 24 11Z" fill="#0B6B32" opacity=".22" transform="translate(0 2)"/>
+    <rect x="22" y="5" width="4" height="6" rx="2" fill="#0E7C37"/>
+    <circle cx="24" cy="6" r="3" fill="url(#gGreen)"/>
+    <path d="M24 9a15 15 0 0 1 15 15v8a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4v-8A15 15 0 0 1 24 9Z" fill="url(#gGreen)"/>
+    <path d="M24 9a15 15 0 0 1 15 15v4H9v-4A15 15 0 0 1 24 9Z" fill="url(#gHi)" opacity=".45"/>
+    <rect x="12" y="21" width="24" height="14" rx="7" fill="#0E7C37"/>
+    <rect x="14" y="22.5" width="20" height="11" rx="5.5" fill="url(#gGlass)"/>
+    <circle cx="19.5" cy="28" r="2.8" fill="#12833C"/>
+    <circle cx="28.5" cy="28" r="2.8" fill="#12833C"/>
+    <circle cx="18.7" cy="27.2" r="1" fill="#fff"/>
+    <circle cx="27.7" cy="27.2" r="1" fill="#fff"/>
+  </symbol>
+
+
+  <!-- 警示小图标（免责声明） -->
+  <symbol id="ic-warn" viewBox="0 0 48 48">
+    <path d="M24 7 3.5 41a3 3 0 0 0 2.6 4.5h35.8A3 3 0 0 0 44.5 41L24 7Z" fill="#A85F02" opacity=".25" transform="translate(0 2)"/>
+    <path d="M24 5 2.8 40.5A3 3 0 0 0 5.4 45h37.2a3 3 0 0 0 2.6-4.5L24 5Z" fill="url(#gOrange)"/>
+    <path d="M24 15v13" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="24" cy="35.5" r="2.7" fill="#fff"/>
+  </symbol>
+</svg>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="App.go('home')">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><use href="#ic-shield"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>食安小卫士</strong>
+        <span>Food Safety Guardian</span>
+      </div>
+    </div>
+    <nav class="topnav">
+      <button data-nav="home" class="active" onclick="App.go('home')">首页</button>
+      <button data-nav="scan" onclick="App.go('scan')">拍照解读</button>
+      <button data-nav="qa" onclick="App.go('qa')">科普问答</button>
+    </nav>
+    <button class="history-btn" onclick="App.openHistory()" title="历史报告">
+      <svg viewBox="0 0 48 48" width="19" height="19"><use href="#ic-history"/></svg>
+      <span>历史</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ 步骤指示器（解读流程中显示） ============ -->
+<div class="stepper" id="stepper" style="display:none">
+  <div class="stepper-inner">
+    <div class="step" data-step="1" onclick="App.stepTo(1)"><span class="dot">1</span><span class="lbl">拍照/输入</span></div>
+    <div class="step-line"></div>
+    <div class="step" data-step="2" onclick="App.stepTo(2)"><span class="dot">2</span><span class="lbl">校对配料</span></div>
+    <div class="step-line"></div>
+    <div class="step" data-step="3" onclick="App.stepTo(3)"><span class="dot">3</span><span class="lbl">解读报告</span></div>
+    <div class="step-line"></div>
+    <div class="step" data-step="4" onclick="App.stepTo(4)"><span class="dot">4</span><span class="lbl">科普问答</span></div>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- ============ 视图：首页 ============ -->
+  <section class="view active" id="view-home">
+    <!-- 三图轮播 -->
+    <div class="carousel" id="carousel" aria-roledescription="carousel" aria-label="功能介绍轮播"
+         onmouseenter="Carousel.pause()" onmouseleave="Carousel.resume()">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="carousel-slide active" data-index="0" role="group" aria-roledescription="幻灯片" aria-label="1 / 3">
+          <div class="carousel-bg" style="background-image:url('assets/carousel-1.jpg')"></div>
+          <div class="carousel-overlay"></div>
+          <div class="carousel-content">
+            <span class="carousel-tag">拍照识别 · 一眼看懂配料</span>
+            <h1>让每一张食品标签<br><em>都看得明白</em></h1>
+            <p>拍一拍配料表，AI 用大白话告诉你——每种添加剂是干什么的、安不安全、谁要留意。</p>
+            <div class="carousel-actions">
+              <button class="btn btn-primary btn-lg" onclick="App.go('scan')">
+                <svg viewBox="0 0 48 48" width="21" height="21"><use href="#ic-camera"/></svg>
+                开始拍照解读
+              </button>
+              <button class="btn btn-ghost-light btn-lg" onclick="App.loadDemo()">
+                <svg viewBox="0 0 48 48" width="21" height="21"><use href="#ic-sparkle"/></svg>
+                试试示例
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-slide" data-index="1" role="group" aria-roledescription="幻灯片" aria-label="2 / 3">
+          <div class="carousel-bg" style="background-image:url('assets/carousel-2.jpg')"></div>
+          <div class="carousel-overlay"></div>
+          <div class="carousel-content">
+            <span class="carousel-tag">添加剂解读 · 不妖魔化不误导</span>
+            <h2>添加剂不可怕<br><em>看懂才安心</em></h2>
+            <p>红黄绿三色分级，客观解释每种成分的作用与风险，破除"谈添加剂色变"的误区。</p>
+            <div class="carousel-actions">
+              <button class="btn btn-primary btn-lg" onclick="App.loadDemo()">查看解读示例</button>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-slide" data-index="2" role="group" aria-roledescription="幻灯片" aria-label="3 / 3">
+          <div class="carousel-bg" style="background-image:url('assets/carousel-3.jpg')"></div>
+          <div class="carousel-overlay"></div>
+          <div class="carousel-content">
+            <span class="carousel-tag">过敏原提示 · 特殊人群守护</span>
+            <h2>过敏原早知道<br><em>每一口都放心</em></h2>
+            <p>自动筛查常见过敏原，为婴幼儿、孕妇、过敏体质人群给出针对性提醒与科普问答。</p>
+            <div class="carousel-actions">
+              <button class="btn btn-primary btn-lg" onclick="App.go('qa')">试试科普问答</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-arrow prev" onclick="Carousel.prev()" aria-label="上一张">‹</button>
+      <button class="carousel-arrow next" onclick="Carousel.next()" aria-label="下一张">›</button>
+      <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="选择轮播图"></div>
+      <div class="carousel-progress"><span id="carouselProgress"></span></div>
+    </div>
+    <div class="hero-note">纯前端运行 · 无需联网 · 数据仅在本地处理</div>
+
+    <div class="features-wrap">
+      <div class="section-heading">
+        <h2>四大功能，吃得更安心</h2>
+        <p>从"看得见"到"看得懂"再到"信得过"</p>
+      </div>
+      <div class="feature-grid">
+        <button class="feature-card theme-green" type="button" onclick="App.goFeature('f-scan')" aria-label="了解拍照识别配料">
+          <span class="feature-glow" aria-hidden="true"></span>
+          <span class="feature-icon icon-green"><svg viewBox="0 0 48 48" width="34" height="34"><use href="#ic-camera"/></svg></span>
+          <span class="feature-body">
+            <strong class="feature-title">拍照识别配料</strong>
+            <span class="feature-desc">上传包装照片，OCR 自动识别配料表文字，还支持手动校对纠错。</span>
+          </span>
+          <span class="feature-more" aria-hidden="true">了解更多 <b>→</b></span>
+        </button>
+        <button class="feature-card theme-blue" type="button" onclick="App.goFeature('f-explain')" aria-label="了解大白话解读">
+          <span class="feature-glow" aria-hidden="true"></span>
+          <span class="feature-icon icon-blue"><svg viewBox="0 0 48 48" width="34" height="34"><use href="#ic-book"/></svg></span>
+          <span class="feature-body">
+            <strong class="feature-title">大白话解读</strong>
+            <span class="feature-desc">每种添加剂的作用、安全性分级与依据，用普通人听得懂的话讲清楚。</span>
+          </span>
+          <span class="feature-more" aria-hidden="true">了解更多 <b>→</b></span>
+        </button>
+        <button class="feature-card theme-orange" type="button" onclick="App.goFeature('f-allergen')" aria-label="了解过敏原提示">
+          <span class="feature-glow" aria-hidden="true"></span>
+          <span class="feature-icon icon-orange"><svg viewBox="0 0 48 48" width="34" height="34"><use href="#ic-alert"/></svg></span>
+          <span class="feature-body">
+            <strong class="feature-title">过敏原提示</strong>
+            <span class="feature-desc">自动筛查常见过敏原，针对婴幼儿、孕妇、过敏体质给出贴心提醒。</span>
+          </span>
+          <span class="feature-more" aria-hidden="true">了解更多 <b>→</b></span>
+        </button>
+        <button class="feature-card theme-purple" type="button" onclick="App.goFeature('f-qa')" aria-label="了解科普问答">
+          <span class="feature-glow" aria-hidden="true"></span>
+          <span class="feature-icon icon-purple"><svg viewBox="0 0 48 48" width="34" height="34"><use href="#ic-chat"/></svg></span>
+          <span class="feature-body">
+            <strong class="feature-title">科普问答</strong>
+            <span class="feature-desc">看完报告还有疑问？围绕解读结果自由提问，随时补充科普知识。</span>
+          </span>
+          <span class="feature-more" aria-hidden="true">了解更多 <b>→</b></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-strip">
+      <div class="flow-title">四步搞定 · 简单直观</div>
+      <div class="flow-items">
+        <div class="flow-item"><span>01</span>拍照 / 输入配料表</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item"><span>02</span>校对识别文字</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item"><span>03</span>查看分级报告</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item"><span>04</span>追问与分享</div>
+      </div>
+    </div>
+
+    <!-- ============ 相关注意事项与新闻案例 ============ -->
+    <section class="news-section" id="newsSection" aria-labelledby="newsTitle">
+      <div class="section-heading news-heading">
+        <h2 id="newsTitle">相关注意事项与新闻案例</h2>
+        <p>从真实场景出发，把食品安全知识讲清楚</p>
+      </div>
+
+      <!-- 通栏大图特稿 -->
+      <a class="story-card story-lead" href="article.html?id=label-first-three">
+        <div class="story-bg" style="background-image:url('assets/news-lead.jpg')"></div>
+        <div class="story-shade"></div>
+        <div class="story-content">
+          <span class="story-tag story-tag-feature">重点关注 · 配料表</span>
+          <h3>配料表前三位，<br>藏着一瓶食品的全部真相</h3>
+          <p>配料按加入量递减排列。看懂前三位，就抓住了这款食品的"主力阵容"——十秒判断法，现在就能用。</p>
+          <span class="story-cta">阅读全文 <span aria-hidden="true">→</span></span>
+        </div>
+        <span class="story-index">01 / 03</span>
+      </a>
+
+      <!-- 两张半宽大图特稿 -->
+      <div class="story-grid">
+        <a class="story-card story-half" href="article.html?id=hidden-sugar">
+          <div class="story-bg" style="background-image:url('assets/news-sugar.jpg')"></div>
+          <div class="story-shade"></div>
+          <div class="story-content">
+            <span class="story-tag story-tag-notice">注意事项 · 家长必读</span>
+            <h3>儿童零食里的"隐形糖"，<br>藏在哪些名字里？</h3>
+            <p>果葡糖浆、蜂蜜、浓缩果汁……糖有很多个名字。</p>
+            <span class="story-cta">阅读全文 <span aria-hidden="true">→</span></span>
+          </div>
+          <span class="story-index">02 / 03</span>
+        </a>
+        <a class="story-card story-half" href="article.html?id=allergen-case">
+          <div class="story-bg" style="background-image:url('assets/news-allergen.jpg')"></div>
+          <div class="story-shade"></div>
+          <div class="story-content">
+            <span class="story-tag story-tag-case">案例聚焦 · 过敏原</span>
+            <h3>一份漏标过敏原的零食，<br>是怎么被召回的</h3>
+            <p>配料里明明有花生酱，提示栏却一片空白。</p>
+            <span class="story-cta">阅读全文 <span aria-hidden="true">→</span></span>
+          </div>
+          <span class="story-index">03 / 03</span>
+        </a>
+      </div>
+
+      <!-- 资讯标题列表 -->
+      <div class="news-panel">
+        <div class="news-panel-head">
+          <h3>最新资讯</h3>
+          <span>点击标题查看详情 · 按发布时间排序</span>
+        </div>
+        <ul class="news-list">
+          <li><a href="article.html?id=zero-additive">
+            <span class="news-cat cat-science">科普解读</span>
+            <span class="news-title">"零添加"不等于更安全：读懂标签里的文字游戏</span>
+            <time datetime="2026-11-12">11-12</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="article.html?id=shelf-life">
+            <span class="news-cat cat-notice">注意事项</span>
+            <span class="news-title">保质期看对了？贮存条件才是关键</span>
+            <time datetime="2026-11-08">11-08</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="article.html?id=import-label">
+            <span class="news-cat cat-case">新闻案例</span>
+            <span class="news-title">进口食品没有中文标签，消费者该怎么办</span>
+            <time datetime="2026-11-04">11-04</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="article.html?id=daily-intake">
+            <span class="news-cat cat-science">科普解读</span>
+            <span class="news-title">添加剂的"每日允许摄入量"到底怎么算</span>
+            <time datetime="2026-10-30">10-30</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="article.html?id=pregnancy">
+            <span class="news-cat cat-notice">注意事项</span>
+            <span class="news-title">孕期饮食：这几类成分建议特别留意</span>
+            <time datetime="2026-10-26">10-26</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="article.html?id=colorant-case">
+            <span class="news-cat cat-case">新闻案例</span>
+            <span class="news-title">着色剂超标案例：颜色越艳越要留心</span>
+            <time datetime="2026-10-22">10-22</time>
+            <span class="news-go" aria-hidden="true">→</span>
+          </a></li>
+        </ul>
+        <p class="news-footnote">案例内容为科普化改编，不指向任何具体品牌或真实事件；资讯仅供科普参考，不构成专业建议。</p>
+      </div>
+    </section>
+
+    <div class="disclaimer-card">
+      <svg viewBox="0 0 48 48" width="22" height="22"><use href="#ic-warn"/></svg>
+      <p><strong>温馨提示：</strong>本工具解读结果基于公开资料与规则知识库，仅供科普参考，不构成医疗或营养建议。对食品安全有专业需求时，请咨询专业机构。</p>
+    </div>
+  </section>
+
+  <!-- ============ 视图：识别校对 ============ -->
+  <section class="view" id="view-scan">
+    <div class="view-banner banner-scan">
+      <div class="vb-bg" style="background-image:url('assets/banner-scan.jpg')"></div>
+      <div class="vb-overlay"></div>
+      <div class="vb-content">
+        <span class="vb-tag">第一步 · 拍照识配料</span>
+        <h2>拍照 / 输入配料表</h2>
+        <p>上传食品包装照片自动识别，或直接粘贴配料表文字</p>
+      </div>
+      <div class="vb-deco"><svg viewBox="0 0 48 48"><use href="#ic-camera"/></svg></div>
+    </div>
+
+    <div class="scan-grid">
+      <div class="panel upload-panel">
+        <h3><span class="panel-num">1</span>上传包装照片 <small>（可选）</small></h3>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*" style="display:none">
+          <div class="upload-icon"><svg viewBox="0 0 48 48" width="40" height="40"><use href="#ic-upload"/></svg></div>
+          <p><strong>点击上传食品包装照片</strong></p>
+          <p class="muted">支持拍照 / 相册 · 清晰印刷体识别效果最佳</p>
+          <div class="upload-preview" id="uploadPreview" style="display:none">
+            <img id="previewImg" alt="预览">
+            <button class="remove-img" onclick="event.stopPropagation();App.clearImage()">×</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-block" id="ocrBtn" onclick="App.runOCR()" style="display:none;margin-top:12px">
+          <svg viewBox="0 0 48 48" width="19" height="19"><use href="#ic-scan"/></svg>
+          识别图中文字
+        </button>
+        <p class="ocr-status" id="ocrStatus"></p>
+      </div>
+
+      <div class="panel input-panel">
+        <h3><span class="panel-num">2</span>校对配料表文字</h3>
+        <p class="panel-hint">可直接输入/粘贴配料表，用顿号、逗号或换行分隔。识别不准时请在此修改。</p>
+        <textarea id="ingredientInput" placeholder="例如：\n水、白砂糖、全脂乳粉、麦芽糊精、食用盐、羧甲基纤维素钠、柠檬黄、阿斯巴甜、食用香精"></textarea>
+        <div class="claim-input-wrap">
+          <label for="claimInput">包装宣传语（选填，用于话术点评）</label>
+          <input type="text" id="claimInput" placeholder="如：零添加、不含防腐剂、纯天然">
+        </div>
+        <div class="input-tools">
+          <button class="btn btn-ghost btn-sm" onclick="App.loadDemo()">填入示例</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.clearInput()">清空</button>
+          <span class="char-count" id="charCount">0 字</span>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="App.analyze()" style="margin-top:16px">
+          开始解读 <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tip-inline">
+      <svg viewBox="0 0 48 48" width="20" height="20"><use href="#ic-bulb"/></svg>
+      <span>不含网络或 API Key 也能用：OCR 识别是可选增强，手动输入配料表即可完整体验解读功能。</span>
+    </div>
+  </section>
+
+  <!-- ============ 视图：解读报告 ============ -->
+  <section class="view" id="view-report">
+    <div class="report-head">
+      <div>
+        <h2>解读报告</h2>
+        <p id="reportTime" class="muted">基于本地知识库生成 · 仅供参考</p>
+      </div>
+      <div class="report-actions">
+        <button class="btn btn-outline btn-sm" onclick="App.copyReport()">复制报告</button>
+        <button class="btn btn-outline btn-sm" onclick="App.saveReport()">保存报告</button>
+        <button class="btn btn-outline btn-sm" onclick="App.openHistory()">历史报告</button>
+        <button class="btn btn-primary btn-sm" onclick="App.go('qa')">去提问 →</button>
+      </div>
+    </div>
+
+    <!-- 总览卡：一句话结论 + 分段风险条 -->
+    <div class="overview-card" id="overviewCard">
+      <div class="overview-main">
+        <div class="overview-verdict" id="overviewVerdict">正在分析…</div>
+        <div class="overview-advice" id="overviewAdvice"></div>
+      </div>
+      <div class="overview-stats">
+        <div class="stat-line"><span id="sumTotal">0</span> 种配料</div>
+        <div class="risk-bar" id="riskBar"></div>
+        <div class="risk-legend" id="riskLegend"></div>
+      </div>
+      <button class="overview-ask" onclick="App.askAboutReport()" title="就这份报告提问">就这份报告提问 →</button>
+    </div>
+
+    <div id="allergenAlert"></div>
+
+    <div class="legend-bar">
+      <span class="legend-title">分级说明：</span>
+      <span class="legend-item"><i class="dot-green"></i>安全 = 常规使用无需担心</span>
+      <span class="legend-item"><i class="dot-yellow"></i>适量注意 = 注意摄入量与人群</span>
+      <span class="legend-item"><i class="dot-red"></i>敏感人群谨慎 = 特定人群需避开</span>
+    </div>
+
+    <!-- 分组配料列表：风险优先 -->
+    <div id="groupedIngredients"></div>
+
+    <div class="panel" id="claimsPanel">
+      <h3>营销话术点评</h3>
+      <div id="claimsList"></div>
+    </div>
+
+    <div class="disclaimer-card compact">
+      <svg viewBox="0 0 48 48" width="19" height="19"><use href="#ic-warn"/></svg>
+      <p>本解读基于公开资料与本地知识库，仅供科普参考，不构成专业建议。如有疑虑请咨询医生或专业机构。</p>
+    </div>
+  </section>
+
+  <!-- ============ 视图：科普问答 ============ -->
+  <section class="view" id="view-qa">
+    <div class="view-banner banner-qa">
+      <div class="vb-bg" style="background-image:url('assets/banner-qa.jpg')"></div>
+      <div class="vb-overlay"></div>
+      <div class="vb-content">
+        <span class="vb-tag">第四步 · 科普问答</span>
+        <h2>科普问答</h2>
+        <p>围绕当前解读报告提问，AI 用大白话为你解答</p>
+      </div>
+      <div class="vb-deco"><svg viewBox="0 0 48 48"><use href="#ic-bot"/></svg></div>
+    </div>
+    <div class="qa-layout">
+      <div class="chat-panel">
+        <div class="chat-context" id="chatContext">
+          <svg viewBox="0 0 48 48" width="17" height="17"><use href="#ic-book"/></svg>
+          <span id="chatContextText">尚未生成报告，以下为通用科普问答</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-watermark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg>
+            <span>食安小卫士</span>
+          </div>
+          <div class="chat-msg bot">
+            <div class="msg-avatar bot-avatar"><svg viewBox="0 0 48 48" width="24" height="24"><use href="#ic-bot"/></svg></div>
+            <div class="msg-bubble">你好！我是食安小卫士。你可以问我「这个防腐剂小孩能吃吗」「含麸质严重吗」之类的问题，我会基于报告内容通俗解答。😊</div>
+          </div>
+        </div>
+        <div class="quick-qs" id="quickQs">
+          <button onclick="App.askQuick('这份配料表里有哪些过敏原？')">有哪些过敏原？</button>
+          <button onclick="App.askQuick('哪些成分小孩要少吃？')">小孩要注意什么？</button>
+          <button onclick="App.askQuick('这份食品整体安全吗？')">整体安全吗？</button>
+          <button onclick="App.askQuick('什么是食品添加剂？')">什么是添加剂？</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="输入你的问题…" onkeydown="if(event.key==='Enter')App.sendChat()">
+          <button class="btn btn-primary" onclick="App.sendChat()">发送</button>
+        </div>
+      </div>
+      <div class="qa-side">
+        <div class="side-card">
+          <h4>💡 可以这样问</h4>
+          <ul>
+            <li>XX 是什么？有什么用？</li>
+            <li>XX 小孩 / 孕妇能吃吗？</li>
+            <li>XX 是过敏原吗？</li>
+            <li>为什么 XX 是"敏感谨慎"？</li>
+            <li>"零添加"是真的更健康吗？</li>
+          </ul>
+        </div>
+        <div class="side-card note">
+          <h4>关于回答</h4>
+          <p>回答基于当前报告与本地科普知识库，仅供科普参考，不能替代医生或专业机构的意见。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 专题页 1：拍照识别配料 ============ -->
+  <section class="view view-feature theme-green" id="view-f-scan">
+    <div class="feature-hero bleed theme-green">
+      <div class="fh-bg" style="background-image:url('assets/banner-scan.jpg')"></div>
+      <div class="fh-overlay"></div>
+      <div class="fh-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fh-float fh-float-a" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-scan"/></svg></div>
+      <div class="fh-float fh-float-b" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-camera"/></svg></div>
+      <div class="fh-inner">
+        <button class="fh-back" onclick="App.go('home')">← 返回首页</button>
+        <span class="fh-tag">FUNCTION 01 · 拍照识别配料</span>
+        <h2 class="fh-title">拍一拍<br>配料表秒变<em>明白纸</em></h2>
+        <p class="fh-lead">不用再眯着眼睛找配料表。上传一张包装照片，自动把密密麻麻的文字变成可校对、可解读的清单。</p>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan')">立即拍照解读 <b>→</b></button>
+      </div>
+      <div class="fh-deco"><svg viewBox="0 0 48 48"><use href="#ic-camera"/></svg></div>
+    </div>
+
+    <div class="feature-content">
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker green">01 / 功能说明</span><h3>三步，把照片变成清单</h3><p>从拍摄到校对，每一步都为"看得准"服务。</p></div>
+        <div class="fc-steps">
+          <div class="fc-step"><span class="fc-step-num">1</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-camera"/></svg></div><h4>上传照片</h4><p>拍摄或选择包装上的配料表区域，清晰印刷体识别效果最佳。</p></div>
+          <div class="fc-step"><span class="fc-step-num">2</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-scan"/></svg></div><h4>自动识别</h4><p>OCR 提取文字，自动按顿号、逗号、换行切分成一条条配料。</p></div>
+          <div class="fc-step"><span class="fc-step-num">3</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></div><h4>手动校对</h4><p>识别不准？在输入框里直接修改，确认后再生成解读报告。</p></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker blue">02 / 示例展示</span><h3>一段配料表，如何被拆解</h3><p>下面是识别与校对后的效果示意。</p></div>
+        <div class="demo-scan">
+          <div class="demo-scan-shot">
+            <div class="demo-shot-label">包装照片（示意）</div>
+            <div class="demo-label-lines"><i style="width:88%"></i><i style="width:66%"></i><i style="width:92%"></i><i style="width:54%"></i><i style="width:78%"></i></div>
+            <span class="demo-scan-frame" aria-hidden="true"></span>
+          </div>
+          <div class="demo-scan-arrow" aria-hidden="true">⟶</div>
+          <div class="demo-scan-result">
+            <div class="demo-shot-label">校对后的配料清单</div>
+            <ul class="demo-chip-list">
+              <li>水</li><li>白砂糖</li><li>全脂乳粉</li><li>羧甲基纤维素钠</li><li>柠檬黄</li><li>阿斯巴甜</li><li>花生酱</li>
+            </ul>
+            <div class="demo-scan-note"><svg viewBox="0 0 48 48"><use href="#ic-bulb"/></svg> 每一条都可单独修改，确认无误后即可解读</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker orange">03 / 重点信息</span><h3>让识别更准的小技巧</h3></div>
+        <div class="fc-cards cols-3">
+          <div class="key-card"><span class="key-card-ico green"><svg viewBox="0 0 48 48"><use href="#ic-camera"/></svg></span><h4>光线充足、正对拍摄</h4><p>避免反光与阴影，让印刷字体清晰可辨，识别率更高。</p></div>
+          <div class="key-card"><span class="key-card-ico blue"><svg viewBox="0 0 48 48"><use href="#ic-cut"/></svg></span><h4>聚焦配料表区域</h4><p>尽量只拍配料表主体，减少包装图案干扰。</p></div>
+          <div class="key-card"><span class="key-card-ico orange"><svg viewBox="0 0 48 48"><use href="#ic-bulb"/></svg></span><h4>离线也能用</h4><p>OCR 是可选增强，无网络时手动输入配料表即可完整体验。</p></div>
+        </div>
+      </div>
+
+      <div class="fc-cta theme-green">
+        <div><h3>准备好试一试了吗？</h3><p>用示例配料表，30 秒看懂完整解读流程。</p></div>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan');App.loadDemo()">填入示例并体验 <b>→</b></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 专题页 2：大白话解读 ============ -->
+  <section class="view view-feature theme-blue" id="view-f-explain">
+    <div class="feature-hero bleed theme-blue">
+      <div class="fh-bg" style="background-image:url('assets/news-lead.jpg')"></div>
+      <div class="fh-overlay"></div>
+      <div class="fh-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fh-float fh-float-a" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></div>
+      <div class="fh-float fh-float-b" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-sparkle"/></svg></div>
+      <div class="fh-inner">
+        <button class="fh-back" onclick="App.go('home')">← 返回首页</button>
+        <span class="fh-tag">FUNCTION 02 · 大白话解读</span>
+        <h2 class="fh-title">添加剂不可怕<br><em>看懂才安心</em></h2>
+        <p class="fh-lead">不妖魔化、不误导。每一种成分都告诉你"是干什么的、安不安全、谁需要留意"，用普通人听得懂的话讲清楚。</p>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan');App.loadDemo()">查看解读示例 <b>→</b></button>
+      </div>
+      <div class="fh-deco"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></div>
+    </div>
+
+    <div class="feature-content">
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker blue">01 / 功能说明</span><h3>从成分到结论，一步步讲明白</h3><p>解读不是简单贴标签，而是给你判断依据。</p></div>
+        <div class="fc-steps">
+          <div class="fc-step"><span class="fc-step-num">1</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></div><h4>识别成分</h4><p>把配料逐一对照知识库，认出它的通用名与常见别名。</p></div>
+          <div class="fc-step"><span class="fc-step-num">2</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg></div><h4>三色分级</h4><p>按安全、适量注意、敏感人群谨慎分级，风险优先呈现。</p></div>
+          <div class="fc-step"><span class="fc-step-num">3</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-bulb"/></svg></div><h4>大白话解释</h4><p>给出作用、分级依据、注意人群与小知识，不堆术语。</p></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker green">02 / 示例展示</span><h3>一条配料的完整解读</h3><p>以常见的"柠檬黄"为例，看看报告会告诉你什么。</p></div>
+        <div class="demo-explain">
+          <div class="demo-explain-name"><span class="demo-badge caution">适量注意</span><strong>柠檬黄</strong><span class="demo-alias">别名：食用黄色素 · tartrazine</span></div>
+          <div class="demo-explain-grid">
+            <div><span>作用</span><p>食用着色剂，让食品呈现明亮的黄色，改善外观。</p></div>
+            <div><span>分级依据</span><p>在规定剂量内使用是安全的，少数敏感人群需注意。</p></div>
+            <div><span>注意人群</span><p>对色素敏感者、部分多动症儿童建议减少摄入。</p></div>
+            <div><span>小知识</span><p>合法使用 ≠ 有害，关键看是否超范围、超限量。</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker orange">03 / 重点信息</span><h3>看懂红黄绿三色分级</h3></div>
+        <div class="fc-cards cols-3">
+          <div class="key-card level-safe"><span class="key-card-ico green"><svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg></span><h4>安全 · 绿</h4><p>常规使用无需担心，可按正常饮食习惯食用。</p></div>
+          <div class="key-card level-caution"><span class="key-card-ico orange"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span><h4>适量注意 · 黄</h4><p>注意摄入量与适用人群，长期大量食用需留意。</p></div>
+          <div class="key-card level-sensitive"><span class="key-card-ico red"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span><h4>敏感谨慎 · 红</h4><p>特定人群需避开，报告会把这些项排在最前面。</p></div>
+        </div>
+        <p class="fc-note"><svg viewBox="0 0 48 48"><use href="#ic-warn"/></svg> 分级仅供科普参考，不构成医疗或营养建议；有特殊需求请咨询专业机构。</p>
+      </div>
+
+      <div class="fc-cta theme-blue">
+        <div><h3>换个角度，看懂手边的零食</h3><p>一键填入示例，立刻生成一份完整的三色分级报告。</p></div>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan');App.loadDemo()">生成解读报告 <b>→</b></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 专题页 3：过敏原提示 ============ -->
+  <section class="view view-feature theme-orange" id="view-f-allergen">
+    <div class="feature-hero bleed theme-orange">
+      <div class="fh-bg" style="background-image:url('assets/news-allergen.jpg')"></div>
+      <div class="fh-overlay"></div>
+      <div class="fh-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fh-float fh-float-a" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></div>
+      <div class="fh-float fh-float-b" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg></div>
+      <div class="fh-inner">
+        <button class="fh-back" onclick="App.go('home')">← 返回首页</button>
+        <span class="fh-tag">FUNCTION 03 · 过敏原提示</span>
+        <h2 class="fh-title">过敏原早知道<br><em>每一口都放心</em></h2>
+        <p class="fh-lead">配料表里藏着不少"熟人"——牛奶、花生、麸质……系统自动筛查 10 类常见过敏原，为特殊人群给出醒目提醒。</p>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan')">检测我的配料表 <b>→</b></button>
+      </div>
+      <div class="fh-deco"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></div>
+    </div>
+
+    <div class="feature-content">
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker orange">01 / 常见过敏原分类</span><h3>10 类高频过敏原，一屏看清</h3><p>按风险等级标注，点击配料表解读时会自动对照筛查。</p></div>
+        <div class="allergen-grid">
+          <div class="allergen-item high"><span class="al-ico">🥜</span><div><strong>花生</strong><small>花生酱 · 花生油</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item high"><span class="al-ico">🥛</span><div><strong>牛奶</strong><small>乳粉 · 乳清 · 酪蛋白</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item medium"><span class="al-ico">🥚</span><div><strong>鸡蛋</strong><small>蛋粉 · 蛋白 · 蛋黄</small></div><span class="al-level">中风险</span></div>
+          <div class="allergen-item medium"><span class="al-ico">🫘</span><div><strong>大豆</strong><small>大豆磷脂 · 酱油</small></div><span class="al-level">中风险</span></div>
+          <div class="allergen-item high"><span class="al-ico">🌾</span><div><strong>麸质（小麦）</strong><small>面粉 · 面筋 · 大麦</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item high"><span class="al-ico">🌰</span><div><strong>坚果</strong><small>杏仁 · 腰果 · 核桃</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item high"><span class="al-ico">🦐</span><div><strong>甲壳类</strong><small>虾 · 蟹 · 虾粉</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item high"><span class="al-ico">🐟</span><div><strong>鱼类</strong><small>鱼粉 · 鱼露 · 鱼胶</small></div><span class="al-level">高风险</span></div>
+          <div class="allergen-item medium"><span class="al-ico">🫘</span><div><strong>芝麻</strong><small>芝麻酱 · 香油</small></div><span class="al-level">中风险</span></div>
+          <div class="allergen-item medium"><span class="al-ico">🍷</span><div><strong>亚硫酸盐</strong><small>二氧化硫 · 焦亚硫酸钠</small></div><span class="al-level">中风险</span></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker red">02 / 风险提示</span><h3>风险分级，对应不同态度</h3><p>不是所有过敏原都"一刀切"，关键是知道该多谨慎。</p></div>
+        <div class="fc-cards cols-2">
+          <div class="key-card level-sensitive">
+            <span class="key-card-ico red"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span>
+            <h4>高风险 · 严格避开</h4>
+            <p>花生、牛奶、麸质、坚果、甲壳类、鱼类等，可引发严重过敏反应，过敏人群务必严格避开，并留意交叉污染。</p>
+          </div>
+          <div class="key-card level-caution">
+            <span class="key-card-ico orange"><svg viewBox="0 0 48 48"><use href="#ic-bulb"/></svg></span>
+            <h4>中风险 · 留意别名</h4>
+            <p>鸡蛋、大豆、芝麻、亚硫酸盐等，常见于加工食品。注意别名与隐藏来源，哮喘人群尤其要留意亚硫酸盐。</p>
+          </div>
+        </div>
+        <div class="allergen-alert-demo">
+          <span class="al-demo-ico"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span>
+          <div><strong>解读报告中的过敏警示</strong><p>检出 <b>花生</b>（来自：花生酱）· <b>牛奶</b>（来自：全脂乳粉）——点击标签可高亮定位到对应配料。</p></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker green">03 / 相关说明</span><h3>三个常被混淆的概念</h3></div>
+        <div class="fc-cards cols-3">
+          <div class="key-card"><span class="key-card-ico blue"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></span><h4>过敏 ≠ 不耐受</h4><p>牛奶蛋白过敏是免疫反应，需严格避开；乳糖不耐受是消化问题，程度与应对不同。</p></div>
+          <div class="key-card"><span class="key-card-ico orange"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span><h4>留意"致敏物质提示"</h4><p>配料表里的别名容易漏看，包装上的"致敏物质信息"是更直接的核对入口。</p></div>
+          <div class="key-card"><span class="key-card-ico green"><svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg></span><h4>当心交叉污染</h4><p>生产线共用设备可能残留微量过敏原，"本线也生产……"提示值得关注。</p></div>
+        </div>
+        <p class="fc-note"><svg viewBox="0 0 48 48"><use href="#ic-warn"/></svg> 过敏原信息仅供科普参考，不能替代医生诊断；严重过敏人群请以专业意见与产品标签为准。</p>
+      </div>
+
+      <div class="fc-cta theme-orange">
+        <div><h3>把过敏风险，交给系统帮你盯</h3><p>填入配料表，自动生成过敏警示与人群提示。</p></div>
+        <button class="btn btn-light btn-lg" onclick="App.go('scan');App.loadDemo()">试试过敏原筛查 <b>→</b></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 专题页 4：科普问答 ============ -->
+  <section class="view view-feature theme-purple" id="view-f-qa">
+    <div class="feature-hero bleed theme-purple">
+      <div class="fh-bg" style="background-image:url('assets/banner-qa.jpg')"></div>
+      <div class="fh-overlay"></div>
+      <div class="fh-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fh-float fh-float-a" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-chat"/></svg></div>
+      <div class="fh-float fh-float-b" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ic-bot"/></svg></div>
+      <div class="fh-inner">
+        <button class="fh-back" onclick="App.go('home')">← 返回首页</button>
+        <span class="fh-tag">FUNCTION 04 · 科普问答</span>
+        <h2 class="fh-title">看懂之后<br>有疑问<em>随时问</em></h2>
+        <p class="fh-lead">"这个防腐剂小孩能吃吗？""含麸质严重吗？"围绕你的解读报告自由提问，用大白话把疑问逐个讲清楚。</p>
+        <button class="btn btn-light btn-lg" onclick="App.go('qa')">开始科普问答 <b>→</b></button>
+      </div>
+      <div class="fh-deco"><svg viewBox="0 0 48 48"><use href="#ic-bot"/></svg></div>
+    </div>
+
+    <div class="feature-content">
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker purple">01 / 功能说明</span><h3>带着报告提问，答案更贴合</h3><p>问答会参考你当前的解读结果，而不是泛泛而谈。</p></div>
+        <div class="fc-steps">
+          <div class="fc-step"><span class="fc-step-num">1</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></div><h4>读取报告</h4><p>自动带入当前配料清单与分级结果作为问答上下文。</p></div>
+          <div class="fc-step"><span class="fc-step-num">2</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-chat"/></svg></div><h4>自由追问</h4><p>输入你的问题，或点选快捷问题，随时深入某一项。</p></div>
+          <div class="fc-step"><span class="fc-step-num">3</span><div class="fc-step-icon"><svg viewBox="0 0 48 48"><use href="#ic-bot"/></svg></div><h4>通俗解答</h4><p>基于本地知识库给出解释，把术语翻译成听得懂的话。</p></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker purple">02 / 示例展示</span><h3>一段真实的问答</h3><p>看看问答是怎么围绕报告展开的。</p></div>
+        <div class="demo-chat">
+          <div class="demo-chat-row user"><span class="demo-chat-av">我</span><div class="demo-chat-bubble">这份配料表里有哪些过敏原？小孩能吃吗？</div></div>
+          <div class="demo-chat-row bot"><span class="demo-chat-av"><svg viewBox="0 0 48 48"><use href="#ic-bot"/></svg></span><div class="demo-chat-bubble">检出 <b>花生</b>（来自花生酱）和 <b>牛奶</b>（来自全脂乳粉）两类过敏原，均属高风险。对花生或牛奶过敏的人群、以及婴幼儿，建议避开；配料中的柠檬黄属"适量注意"，敏感体质儿童建议减少摄入。</div></div>
+        </div>
+      </div>
+
+      <div class="fc-section">
+        <div class="fc-head"><span class="fc-kicker green">03 / 可以这样问</span><h3>四类高频问题，随时开问</h3></div>
+        <div class="fc-cards cols-2">
+          <div class="key-card"><span class="key-card-ico blue"><svg viewBox="0 0 48 48"><use href="#ic-book"/></svg></span><h4>成分作用</h4><p>"XX 是什么？有什么用？"搞清楚每种配料在食品里扮演的角色。</p></div>
+          <div class="key-card"><span class="key-card-ico orange"><svg viewBox="0 0 48 48"><use href="#ic-alert"/></svg></span><h4>人群禁忌</h4><p>"XX 小孩 / 孕妇能吃吗？"针对特定人群给出贴心提醒。</p></div>
+          <div class="key-card"><span class="key-card-ico red"><svg viewBox="0 0 48 48"><use href="#ic-shield"/></svg></span><h4>过敏排查</h4><p>"XX 是过敏原吗？"快速确认成分是否属于常见过敏原。</p></div>
+          <div class="key-card"><span class="key-card-ico purple"><svg viewBox="0 0 48 48"><use href="#ic-bulb"/></svg></span><h4>分级原因</h4><p>"为什么 XX 是敏感谨慎？"理解分级背后的依据。</p></div>
+        </div>
+        <p class="fc-note"><svg viewBox="0 0 48 48"><use href="#ic-warn"/></svg> 回答基于本地科普知识库与当前报告，仅供科普参考，不能替代医生或专业机构意见。</p>
+      </div>
+
+      <div class="fc-cta theme-purple">
+        <div><h3>把疑问，交给食安小卫士</h3><p>生成报告后，带着具体问题进入问答，得到更贴合的解答。</p></div>
+        <button class="btn btn-light btn-lg" onclick="App.go('qa')">进入科普问答 <b>→</b></button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ 历史报告抽屉 ============ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="App.closeHistory()"></div>
+<div class="drawer" id="historyDrawer">
+  <div class="drawer-head">
+    <h3>历史报告</h3>
+    <button class="icon-btn" onclick="App.closeHistory()">×</button>
+  </div>
+  <div class="drawer-body" id="historyList"></div>
+  <div class="drawer-foot">
+    <button class="btn btn-outline btn-block" onclick="App.clearHistory()">清空全部记录</button>
+  </div>
+</div>
+
+<!-- ============ Loading 遮罩 ============ -->
+<div class="loading-mask" id="loadingMask">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loadingText">AI 正在解读配料表…</p>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast"></div>
+
+<script src="js/knowledge.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
