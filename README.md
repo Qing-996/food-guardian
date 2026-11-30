@@ -11,6 +11,8 @@ AI + 食品主题的纯前端演示站点：拍照/OCR 提取配料表、大白�
 - 逻辑：`js/app.js`、`js/knowledge.js`、`js/articles.js`
 - 图片：`assets/`
 
+访问此链接可直接进行预览 <https://qing-996.github.io/food-guardian/>
+
 本地预览可在本目录执行 `python3 -m http.server 8000`，然后访问 <http://localhost:8000/>。
 
 ## 发布
